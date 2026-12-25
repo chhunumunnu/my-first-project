@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101116">
+<title>ReelFlow — Video Production Planner</title>
+<style>
+:root{--bg:#101116;--panel:#191b23;--panel2:#20232d;--line:#303440;--text:#f4f5f8;--muted:#9ba1b1;--accent:#a78bfa;--green:#65d6a2;--yellow:#f5c76b;--red:#f08b8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#a78bfa,#6d5ce8);display:grid;place-items:center;font-weight:900;color:#fff;font-size:20px}.brand h1{font-size:20px;margin:0}.brand p{margin:0;color:var(--muted);font-size:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 14px;border-radius:10px}.btn.primary{background:var(--accent);border-color:var(--accent);color:#171321;font-weight:700}.btn.ghost{background:transparent}.btn.danger{color:var(--red)}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}.eyebrow{color:var(--accent);font-size:12px;text-transform:uppercase;letter-spacing:.14em;font-weight:700}.hero h2{font-size:clamp(26px,4vw,38px);line-height:1.12;margin:8px 0}.hero p{color:var(--muted);margin:0;max-width:600px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.stat span{color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:4px}
+.layout{display:grid;grid-template-columns:320px 1fr;gap:16px}.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.section-head h3{margin:0;font-size:16px}.project-list{display:grid;gap:9px}.project{padding:13px;border:1px solid var(--line);background:#151720;border-radius:12px;text-align:left;color:var(--text);width:100%}.project.active{border-color:var(--accent);background:#211d31}.project small{display:block;color:var(--muted);margin-top:3px}.pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:#302a43;color:#d4c5ff;margin-top:8px}
+.empty{color:var(--muted);padding:22px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.project-title{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.project-title h3{margin:0 0 4px;font-size:21px}.muted{color:var(--muted)}.progress{height:7px;background:#303440;border-radius:99px;overflow:hidden;margin:13px 0}.progress i{display:block;height:100%;background:var(--green);width:0}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.scene-list{display:grid;gap:10px}.scene{border:1px solid var(--line);border-radius:13px;padding:14px;background:#151720}.scene-top{display:flex;justify-content:space-between;gap:12px}.scene h4{margin:0;font-size:15px}.scene p{color:var(--muted);margin:7px 0 10px;white-space:pre-wrap}.scene-foot{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.status{border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--text);padding:6px 8px;font-size:12px}.tag{font-size:11px;color:var(--muted)}
+.modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal.show{display:flex}.dialog{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;width:min(560px,100%);max-height:90vh;overflow:auto}.dialog h3{margin:0 0 16px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:var(--muted)}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;background:#101219;color:var(--text);padding:11px}.field textarea{min-height:90px;resize:vertical}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:26px 0 10px}
+@media(max-width:800px){.shell{padding:16px}.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.hero{display:block}.hero .btn{margin-top:14px}header{align-items:flex-start}.actions .btn{padding:8px 10px;font-size:12px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div class="brand"><div class="logo">R</div><div><h1>ReelFlow</h1><p>AI video production planner</p></div></div>
+ <div class="actions"><button class="btn ghost" id="importBtn">Import</button><button class="btn ghost" id="exportBtn">Export backup</button><button class="btn primary" id="newProjectBtn">＋ New project</button><input id="fileInput" type="file" accept="application/json" hidden></div>
+</header>
+<section class="hero"><div><div class="eyebrow">Creator workspace</div><h2>Make every frame count.</h2><p>Plan scenes, organize AI prompts, and track video production from first idea to final export. Your data stays in this browser.</p></div></section>
+<section class="stats">
+ <div class="stat"><span>Projects</span><strong id="statProjects">0</strong></div>
+ <div class="stat"><span>Total scenes</span><strong id="statScenes">0</strong></div>
+ <div class="stat"><span>Completed scenes</span><strong id="statDone">0</strong></div>
+ <div class="stat"><span>Overall progress</span><strong id="statProgress">0%</strong></div>
+</section>
+<div class="layout">
+ <aside class="card"><div class="section-head"><h3>Your projects</h3><button class="btn" id="sideNew">＋</button></div><div class="project-list" id="projectList"></div></aside>
+ <main class="card">
+  <div id="projectDetail"><div class="empty">Create a project to start planning your next video.</div></div>
+ </main>
+</div>
+<footer>ReelFlow · Open-source starter project · Data is stored locally in your browser</footer>
+</div>
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">New project</h3><form id="projectForm">
+ <div class="field"><label for="pName">Project name</label><input id="pName" required maxlength="80" placeholder="e.g. AI automation reel"></div>
+ <div class="field"><label for="pType">Format</label><select id="pType"><option>Instagram Reel</option><option>YouTube Short</option><option>YouTube Video</option><option>Ad / Commercial</option><option>Other</option></select></div>
+ <div class="field"><label for="pDesc">Project brief</label><textarea id="pDesc" placeholder="What's the video about?"></textarea></div>
+ <div class="dialog-actions"><button type="button" class="btn" id="cancelModal">Cancel</button><button class="btn primary" type="submit">Save project</button></div>
+</form></div></div>
+<div class="modal" id="sceneModal"><div class="dialog"><h3 id="sceneModalTitle">Add scene</h3><form id="sceneForm">
+ <div class="field"><label for="sName">Scene title</label><input id="sName" required maxlength="80" placeholder="e.g. Opening hook"></div>
+ <div class="field"><label for="sDesc">Scene / shot description</label><textarea id="sDesc" placeholder="Describe the visual, camera movement, action..."></textarea></div>
+ <div class="field"><label for="sPrompt">AI image / video prompt</label><textarea id="sPrompt" placeholder="Paste your generation prompt here..."></textarea></div>
+ <div class="field"><label for="sStatus">Status</label><select id="sStatus"><option>Idea</option><option>In progress</option><option>Ready</option><option>Completed</option></select></div>
+ <div class="dialog-actions"><button type="button" class="btn" id="cancelScene">Cancel</button><button class="btn primary" type="submit">Save scene</button></div>
+</form></div></div>
+<script>
+const KEY='reelflow-v1';
+let data=load(), activeId=data.projects[0]?.id||null, editingProject=null, editingScene=null;
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{projects:[]}}catch{return {projects:[]}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function active(){return data.projects.find(p=>p.id===activeId)}
+function counts(){let scenes=data.projects.flatMap(p=>p.scenes||[]),done=scenes.filter(s=>s.status==='Completed').length;return {scenes:scenes.length,done,progress:scenes.length?Math.round(done/scenes.length*100):0}}
+function render(){
+ const c=counts();document.getElementById('statProjects').textContent=data.projects.length;document.getElementById('statScenes').textContent=c.scenes;document.getElementById('statDone').textContent=c.done;document.getElementById('statProgress').textContent=c.progress+'%';
+ const list=document.getElementById('projectList');
+ list.innerHTML=data.projects.length?data.projects.map(p=>`<button class="project ${p.id===activeId?'active':''}" data-project="${p.id}"><strong>${esc(p.name)}</strong><small>${esc(p.type)} · ${(p.scenes||[]).length} scenes</small><span class="pill">${Math.round(((p.scenes||[]).filter(s=>s.status==='Completed').length/Math.max(1,(p.scenes||[]).length))*100)}% complete</span></button>`).join(''):'<div class="empty">No projects yet. Add your first one.</div>';
+ list.querySelectorAll('[data-project]').forEach(b=>b.onclick=()=>{activeId=b.dataset.project;render()});
+ const p=active(),detail=document.getElementById('projectDetail');
+ if(!p){detail.innerHTML='<div class="empty">Create a project to start planning your next video.</div>';return}
+ let done=p.scenes.filter(s=>s.status==='Completed').length, pct=p.scenes.length?Math.round(done/p.scenes.length*100):0;
+ detail.innerHTML=`<div class="project-title"><div><div class="eyebrow">${esc(p.type)}</div><h3>${esc(p.name)}</h3><div class="muted">${esc(p.description||'No project brief added.')}</div></div><button class="btn danger" id="deleteProject">Delete</button></div>
+ <div class="progress"><i style="width:${pct}%"></i></div><div class="muted">${done} of ${p.scenes.length} scenes completed · ${pct}%</div>
+ <div class="toolbar"><button class="btn primary" id="addScene">＋ Add scene</button><button class="btn" id="editProject">Edit details</button></div>
+ <div class="section-head"><h3>Storyboard & production</h3><span class="tag">${p.scenes.length} scenes</span></div>
+ <div class="scene-list">${p.scenes.length?p.scenes.map((s,i)=>`<article class="scene"><div class="scene-top"><h4>${String(i+1).padStart(2,'0')} · ${esc(s.name)}</h4><button class="btn" data-edit-scene="${s.id}">Edit</button></div><p>${esc(s.description||'No shot description.')}</p>${s.prompt?`<p><span class="tag">AI PROMPT</span><br>${esc(s.prompt)}</p>`:''}<div class="scene-foot"><span class="tag">Production status</span><select class="status" data-status="${s.id}">${['Idea','In progress','Ready','Completed'].map(v=>`<option ${s.status===v?'selected':''}>${v}</option>`).join('')}</select></div></article>`).join(''):'<div class="empty">No scenes yet. Add your opening shot or hook.</div>'}</div>`;
+ document.getElementById('deleteProject').onclick=()=>{if(confirm('Delete this project and all its scenes?')){data.projects=data.projects.filter(x=>x.id!==activeId);activeId=data.projects[0]?.id||null;save()}};
+ document.getElementById('addScene').onclick=()=>openScene();
+ document.getElementById('editProject').onclick=()=>openProject(p);
+ detail.querySelectorAll('[data-edit-scene]').forEach(b=>b.onclick=()=>openScene(p.scenes.find(s=>s.id===b.dataset.editScene)));
+ detail.querySelectorAll('[data-status]').forEach(sel=>sel.onchange=()=>{let s=p.scenes.find(x=>x.id===sel.dataset.status);s.status=sel.value;save()});
+}
+const modal=document.getElementById('modal'),sceneModal=document.getElementById('sceneModal');
+function openProject(p=null){editingProject=p?.id||null;document.getElementById('modalTitle').textContent=p?'Edit project':'New project';document.getElementById('pName').value=p?.name||'';document.getElementById('pType').value=p?.type||'Instagram Reel';document.getElementById('pDesc').value=p?.description||'';modal.classList.add('show')}
+function openScene(s=null){editingScene=s?.id||null;document.getElementById('sceneModalTitle').textContent=s?'Edit scene':'Add scene';document.getElementById('sName').value=s?.name||'';document.getElementById('sDesc').value=s?.description||'';document.getElementById('sPrompt').value=s?.prompt||'';document.getElementById('sStatus').value=s?.status||'Idea';sceneModal.classList.add('show')}
+document.getElementById('newProjectBtn').onclick=()=>openProject();document.getElementById('sideNew').onclick=()=>openProject();
+document.getElementById('cancelModal').onclick=()=>modal.classList.remove('show');document.getElementById('cancelScene').onclick=()=>sceneModal.classList.remove('show');
+document.getElementById('projectForm').onsubmit=e=>{e.preventDefault();let p=editingProject?data.projects.find(x=>x.id===editingProject):{id:id(),scenes:[]};p.name=document.getElementById('pName').value.trim();p.type=document.getElementById('pType').value;p.description=document.getElementById('pDesc').value.trim();if(!editingProject){data.projects.unshift(p);activeId=p.id}modal.classList.remove('show');save()};
+document.getElementById('sceneForm').onsubmit=e=>{e.preventDefault();let p=active();if(!p)return;let s=editingScene?p.scenes.find(x=>x.id===editingScene):{id:id()};s.name=document.getElementById('sName').value.trim();s.description=document.getElementById('sDesc').value.trim();s.prompt=document.getElementById('sPrompt').value.trim();s.status=document.getElementById('sStatus').value;if(!editingScene)p.scenes.push(s);sceneModal.classList.remove('show');save()};
+document.getElementById('exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='reelflow-backup.json';a.click();URL.revokeObjectURL(a.href)};
+document.getElementById('importBtn').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.projects))throw Error();data=x;activeId=data.projects[0]?.id||null;save();alert('Backup imported.')}catch{alert('Invalid ReelFlow backup file.')}};r.readAsText(f);e.target.value=''};
+render();
+</script>
+</body>
+</html>
